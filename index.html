@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Labores Palto</title>
+<meta name="theme-color" content="#3d5a1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Labores">
+<style>
+:root{--bg:#eef1e8;--card:#fff;--ink:#1f2a17;--mut:#66705c;--line:#d9dfcf;--pri:#4f6f2a;--pri2:#3d5a1e;--acc:#c55a11;--ok:#5b8f2a;--soft:#e4edd6;--lime:#ccff66;--bad:#b42318}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--pri2);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 0}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap}
+#actSel{flex:1;min-width:0;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 9px;font:inherit;font-weight:600}
+#actSel option{color:#1f2a17}
+#sync{font-size:12px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.15);white-space:nowrap;cursor:pointer}
+nav{display:flex;gap:2px;margin-top:8px;overflow-x:auto}
+nav button{flex:1;min-width:64px;background:none;border:0;color:#d9e6c6;padding:9px 4px;font:inherit;font-size:14px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:#fff;border-color:var(--lime);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:14px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--pri2)}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+input,select{width:100%;font:inherit;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--pri);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.chip small{opacity:.75;margin-left:4px}
+.btn{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer;background:var(--pri);color:#fff}
+.btn.alt{background:var(--soft);color:var(--pri2)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.kv{background:var(--soft);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:18px;color:var(--pri2);font-variant-numeric:tabular-nums}
+.kv span{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.kv.hot{background:#fde9d9}.kv.hot b{color:var(--acc)}
+.lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:5px;max-height:260px;overflow:auto;padding:2px}
+.lot{border:1px solid var(--line);border-radius:8px;padding:5px 4px;text-align:center;background:#fff;cursor:pointer;font-size:12.5px;user-select:none}
+.lot b{display:block;font-size:13px}
+.lot.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.lot.done{background:#e9f5d8}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th{background:var(--pri);color:#fff;font-weight:600;padding:7px 6px;text-align:right;position:sticky;top:0;white-space:nowrap;z-index:1}
+.tbl th:first-child,.tbl td:first-child,.tbl .l{text-align:left}
+.tbl td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl td.hl{background:#fde9d9;color:var(--acc);font-weight:700}
+.tbl tr.grp td{background:var(--soft);font-weight:700}
+.scroll{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.prog{height:8px;background:#e6eadf;border-radius:99px;overflow:hidden;min-width:50px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.kpi b{display:block;font-size:24px;color:var(--pri2);font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mut)}
+.fund{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.parc{display:grid;grid-template-columns:64px 52px 1fr 70px;gap:8px;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.parc.h{font-weight:700;color:var(--mut);font-size:11.5px;text-transform:uppercase;border:0}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mp h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between}
+.legend{display:flex;gap:10px;font-size:12.5px;color:var(--mut);flex-wrap:wrap;margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.empty{color:var(--mut);text-align:center;padding:26px 8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2a17;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.install{display:none;align-items:center;gap:10px;background:#fff8e6;border:1px solid #f1d48a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.install.on{display:flex}.install span{flex:1}
+.hide{display:none!important}
+.mut{color:var(--mut);font-size:13px}
+.chart svg{width:100%;height:auto;display:block}
+.edit{background:#fff8e6;border:1px solid #f1d48a;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px;display:flex;gap:8px;align-items:center}
+.edit span{flex:1}
+td .lk{color:var(--pri);cursor:pointer;font-weight:600;background:none;border:0;font:inherit;padding:0}
+.mapbox{padding:10px}
+.mapbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mapbar span:first-child{flex:1}
+.zoom{display:flex;gap:6px}.zoom .btn{min-width:38px;font-size:18px;padding:4px 10px}
+.mapwrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch}
+#mapSvg svg{display:block;width:100%;height:auto}
+#mapSvg text{pointer-events:none;user-select:none}
+#mapSvg path:not(.lt){pointer-events:none}
+#mapSvg .lt{cursor:pointer;transition:fill .2s}
+#mapSvg .lt.sel{fill:#ffd23f!important;stroke:#c55a11!important;stroke-width:2.5!important}
+.selbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px;align-items:center;background:#1f2a17;color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.selbar span{flex:1;font-size:14px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.act{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.act:hover{border-color:var(--pri)}
+.act h3{margin:0 0 6px;font-size:15px;color:var(--pri2);display:flex;justify-content:space-between;gap:6px}
+.act .n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;color:var(--mut)}
+.act .n b{display:block;font-size:16px;color:var(--ink)}
+@media(max-width:560px){.row3,.row4{grid-template-columns:1fr 1fr}.top h1{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>🌿 Labores Palto</h1><select id="actSel" aria-label="Actividad"></select><span id="sync" title="Sincronizar">…</span></div>
+  <nav id="nav">
+    <button data-t="res">Resumen</button>
+    <button data-t="reg" class="on">Registrar</button>
+    <button data-t="av">Avance</button>
+    <button data-t="bd">Registros</button>
+    <button data-t="map">Mapa</button>
+  </nav>
+</header>
+<main>
+  <div class="install" id="inst"><span>📲 Instala la app en tu celular o PC para abrirla como aplicación.</span><button class="btn sm" id="instBtn">Instalar</button></div>
+
+  <!-- RESUMEN -->
+  <section id="t-res" class="hide">
+    <div class="card"><h2>Todas las labores <span class="mut" id="resInfo"></span></h2><p class="mut" style="margin:0">Ha ejecutadas por actividad. Toca una actividad para abrirla.</p></div>
+    <div class="acts" id="acts"></div>
+    <div class="card" style="margin-top:12px"><h2>Ha por semana y actividad</h2><div class="scroll"><table class="tbl" id="resTbl"></table></div></div>
+  </section>
+
+  <!-- REGISTRAR -->
+  <section id="t-reg">
+    <div class="edit hide" id="editBox"><span>Editando registro</span><button class="btn sm alt" id="cancelEdit">Cancelar</button></div>
+    <div class="card">
+      <h2 id="regTitle">Datos del día</h2>
+      <div class="row3">
+        <div><label class="f">Fecha</label><input type="date" id="fFecha"></div>
+        <div><label class="f">Semana</label><input id="fSem" readonly></div>
+        <div><label class="f">Campaña</label><input id="fCamp" list="campList" placeholder="C2026"><datalist id="campList"></datalist></div>
+      </div>
+      <label class="f">Fundo</label><div class="chips" id="fFundo"></div>
+      <label class="f">Parcela</label><div class="chips" id="fParc"></div>
+      <div class="row">
+        <div><label class="f">Pasada</label><select id="fPas"></select></div>
+        <div><label class="f">Responsable</label><input id="fResp"></div>
+      </div>
+      <div class="hide" id="fRecBox"><label class="f">Recurso</label><div class="chips" id="fRec"></div></div>
+    </div>
+    <div class="card hide" id="lotCard">
+      <h2>Lotes trabajados <span class="mut" id="lotInfo"></span></h2>
+      <p class="mut" style="margin:0 0 8px">Opcional: toca los lotes y el área se suma sola. Verde claro = ya hecho en esta pasada.</p>
+      <div class="lots" id="fLotes"></div>
+    </div>
+    <div class="card">
+      <h2>Ejecución</h2>
+      <div class="row3">
+        <div><label class="f">Ha ejecutadas</label><input type="number" inputmode="decimal" step="0.01" min="0" id="fHa"></div>
+        <div><label class="f">Horas (total)</label><input type="number" inputmode="decimal" step="0.1" min="0" id="fHoras" placeholder="jornales × 8"></div>
+        <div class="hide" id="fCilBox"><label class="f">Nº cilindros</label><input type="number" inputmode="decimal" step="0.1" min="0" id="fCil"></div>
+        <div class="hide" id="fUczBox"><label class="f">Litros UCZ</label><input type="number" inputmode="decimal" step="0.01" min="0" id="fUcz"></div>
+      </div>
+      <label class="f">Observación</label><input id="fObs" placeholder="opcional">
+      <label class="f">Registrado por</label><input id="fUser" placeholder="tu nombre">
+    </div>
+    <div class="card"><h2>Cálculo automático</h2><div class="calc" id="calc"></div></div>
+    <div class="bar"><button class="btn" id="save" style="flex:1">Guardar registro</button><button class="btn alt" id="clear">Limpiar</button></div>
+  </section>
+
+  <!-- AVANCE -->
+  <section id="t-av" class="hide">
+    <div class="card"><div class="row4">
+      <div><label class="f">Campaña</label><select id="aCamp"></select></div>
+      <div><label class="f">Fundo</label><select id="aFundo"></select></div>
+      <div><label class="f">Pasada</label><select id="aPas"></select></div>
+      <div><label class="f">Semana</label><select id="aSem"></select></div>
+    </div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h2>Avance por parcela <span class="mut" id="avPasLbl"></span></h2><div class="fund" id="parcAv"></div></div>
+    <div class="card"><h2>Ha ejecutadas por semana</h2><div class="chart" id="chart"></div></div>
+    <div class="card"><h2>Ratios semanales</h2><div class="scroll"><table class="tbl" id="semTbl"></table></div></div>
+  </section>
+
+  <!-- REGISTROS -->
+  <section id="t-bd" class="hide">
+    <div class="card">
+      <div class="row4">
+        <div><label class="f">Campaña</label><select id="bCamp"></select></div>
+        <div><label class="f">Fundo</label><select id="bFundo"></select></div>
+        <div><label class="f">Parcela</label><select id="bParc"></select></div>
+        <div><label class="f">Semana</label><select id="bSem"></select></div>
+      </div>
+      <div class="bar" style="margin-top:10px"><span class="mut" id="bCount" style="flex:1"></span><button class="btn sm alt" id="xls">⬇ Excel</button></div>
+    </div>
+    <div class="scroll"><table class="tbl" id="bdTbl"></table></div>
+  </section>
+
+  <!-- MAPA -->
+  <section id="t-map" class="hide">
+    <div class="card">
+      <div class="row">
+        <div><label class="f">Fundo</label><div class="chips" id="mFundo"></div></div>
+        <div><label class="f">Campaña</label><select id="mCamp"></select></div>
+      </div>
+      <label class="f">Pasada</label><div class="chips" id="mPas"></div>
+      <div class="legend" id="mLeg"></div>
+      <p class="mut" style="margin:0">Toca los lotes para seleccionarlos y luego <b>Registrar</b>: al guardar, el mapa se pinta solo.</p>
+    </div>
+    <div class="card mapbox">
+      <div class="mapbar"><span id="mInfo" class="mut">Cargando mapa…</span><span class="zoom"><button class="btn sm alt" id="zOut">−</button><button class="btn sm alt" id="zIn">+</button></span></div>
+      <div class="mapwrap" id="mapWrap"><div id="mapSvg"></div></div>
+    </div>
+    <div class="selbar hide" id="selBar"><span id="selTxt"></span><button class="btn sm alt" id="selClr">Quitar</button><button class="btn sm" id="selReg">Registrar</button></div>
+    <div class="card"><h2>Avance por parcela <span class="mut" id="mPasLbl"></span></h2><div class="map" id="mapa"></div></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="maestro.js"></script>
+<script>
+"use strict";
+const M = window.MAESTRO, API = window.LABORES_API || "";
+const FUNDOS = ["Agromas", "Frusol2", "Mar Verde"];
+// Actividades: base = de qué Excel sale el área de parcela; pmax = pasadas posibles
+const ACTS = [
+  { n: "Herbicida", pmax: 6, extra: "herb" },
+  { n: "Desmalezado", pmax: 24 },
+  { n: "Destape de Goteros", pmax: 8 },
+  { n: "Jalado de Ramas", pmax: 6 },
+  { n: "Levante de Fruta", pmax: 8 },
+  { n: "Recojo de Fruta", pmax: 20 },
+  { n: "Recojo de Fruta Remanente", pmax: 20, base: "Recojo de Fruta" },
+  { n: "Recojo de Fruta Colindante", pmax: 20, base: "Recojo de Fruta" },
+  { n: "Eliminacion de Nidos y Remanente", pmax: 20, base: "Recojo de Fruta" },
+  { n: "Regulador UCZ", pmax: 4, extra: "ucz", fundos: ["Mar Verde"], base: "Herbicida" }
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n2 = (v, d = 2) => (v == null || v === "" || !isFinite(v)) ? "–" : Number(v).toLocaleString("es-PE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = v => (v == null || !isFinite(v)) ? "–" : Math.round(v * 100) + "%";
+const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const cmpN = (a, b) => String(a).localeCompare(String(b), "es", { numeric: true });
+const pnum = p => parseInt(String(p)) || 0;
+const LS = "lab.v1";
+function isoWeek(s) { const d = new Date(s + "T12:00:00"); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
+const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtF = s => { const d = new Date(s + "T12:00:00"); return isNaN(d) ? s : d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", year: "2-digit" }); };
+
+// ---------- actividad / parcelas ----------
+let A = ACTS[0];
+const actCfg = n => ACTS.find(a => a.n === n) || { n, pmax: 10 };
+const baseOf = a => a.base || a.n;
+function parcelasDe(f, a = A) {  // parcelas (con subparcelas si la actividad las usa)
+  const b = baseOf(a);
+  return Object.keys(M.parc).filter(p => M.parc[p].f === f && M.parc[p].ha[b] != null).sort(cmpN);
+}
+const haParc = (p, a = A) => { const h = M.parc[p] ? M.parc[p].ha : {}; return h[baseOf(a)] ?? h["Herbicida"] ?? 0; };
+const areaFundo = (f, a = A) => parcelasDe(f, a).reduce((s, p) => s + haParc(p, a), 0);
+const fundosAct = (a = A) => a.fundos || FUNDOS;
+function parcDeLote(l, a = A) {  // a qué parcela de esta actividad pertenece un lote
+  const raw = (M.lot[l] || [])[0]; if (!raw) return null;
+  const b = baseOf(a);
+  if (M.parc[raw] && M.parc[raw].ha[b] != null) return raw;
+  const par = raw.replace(/[A-Z]$/, "");
+  return M.parc[par] && M.parc[par].ha[b] != null ? par : raw;
+}
+function lotesDe(p, a = A) { return Object.keys(M.lot).filter(l => parcDeLote(l, a) === p).sort(cmpN); }
+const areaLote = l => (M.lot[l] || [])[1] || 0;
+const pasadasDe = a => Array.from({ length: a.pmax }, (_, i) => (i + 1) + "P");
+
+// ---------- cálculos (fórmulas del BD Data de los Excel) ----------
+function calcula(r) {
+  const ha = num(r.haEjec), horas = num(r.horas), jor = horas / 8, haPC = haParc(r.parcela, actCfg(r.actividad));
+  const d = (x, y) => y ? x / y : "";
+  const o = Object.assign({}, r, { anio: +String(r.fecha).slice(0, 4), semana: isoWeek(r.fecha), fundo: (M.parc[r.parcela] || {}).f || r.fundo,
+    haPC, jornales: jor, haJor: d(ha, jor), jorHa: d(jor, ha), avance: d(ha, haPC) });
+  if (r.actividad === "Herbicida") {
+    const cil = num(r.cil), dosis = 1.5, umb = 200;
+    Object.assign(o, { dosis, umb, litros: cil * dosis, litrosHa: d(cil * dosis, ha), volTotal: cil * umb, volHa: d(cil * umb, ha), cilJor: d(cil, jor), cilHa: d(cil, ha) });
+  }
+  return o;
+}
+
+// ---------- estado y sincronización ----------
+let S = { items: {}, queue: [], user: "", act: "Herbicida", camp: {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
+A = actCfg(S.act);
+const persist = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { try { const t = Object.assign({}, S, { items: {} }); localStorage.setItem(LS, JSON.stringify(t)); } catch (e2) {} } };
+const lista = () => Object.values(S.items).filter(r => r.actividad === A.n).sort((a, b) => (b.fecha + (b.actualizado || "")).localeCompare(a.fecha + (a.actualizado || "")));
+let syncing = false, lastErr = "", cargado = {};
+function setSync(t, c) { const e = $("sync"); e.textContent = t; e.style.background = c || "rgba(255,255,255,.15)"; }
+async function api(body, qs) {
+  const r = await fetch(API + (qs || ""), body ? { method: "POST", body: JSON.stringify(body) } : { cache: "no-store" });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || "Error"); return j;
+}
+async function sync() {
+  if (!API) { setSync("Solo local"); return; }
+  if (syncing) { sync.otra = true; return; } syncing = true; setSync("Sincronizando…");
+  const act = A.n;
+  try {
+    while (S.queue.length) { await api(S.queue[0]); S.queue.shift(); persist(); }
+    const j = await api(null, "?action=labores&act=" + encodeURIComponent(act));
+    if (act === A.n) {
+      const m = {}; j.rows.forEach(row => { const o = {}; j.cols.forEach((k, i) => o[k] = row[i] === "" ? null : row[i]); if (o.id) m[o.id] = o; });
+      S.items = m; cargado[act] = true; persist(); lastErr = "";
+      setSync("✓ Sincronizado");
+      render();
+    } else sync.otra = true;
+  } catch (e) {
+    lastErr = String(e.message || e);
+    setSync(S.queue.length ? `⏳ ${S.queue.length} pendiente(s)` : "Sin conexión", "rgba(197,90,17,.6)");
+  } finally { syncing = false; if (sync.otra) { sync.otra = false; sync(); } }
+}
+function guardaItem(it) { S.items[it.id] = it; S.queue.push({ action: "lset", item: it }); persist(); render(); sync(); }
+function borraItem(id) { delete S.items[id]; S.queue.push({ action: "ldel", id }); persist(); render(); sync(); }
+
+// ---------- UI helpers ----------
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
+function chips(el, opts, val, onPick, lab) {
+  el.innerHTML = opts.map(o => `<button type="button" class="chip${o === val ? " on" : ""}" data-v="${esc(o)}">${lab ? lab(o) : esc(o)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".chip"); if (b) onPick(b.dataset.v); };
+}
+function options(sel, opts, val, all) {
+  sel.innerHTML = (all ? `<option value="">${all}</option>` : "") + opts.map(o => `<option value="${esc(o)}"${String(o) === String(val) ? " selected" : ""}>${esc(o)}</option>`).join("");
+}
+const campanas = () => { const u = {}; lista().forEach(r => { if (r.campana && !(r.fecha <= u[r.campana])) u[r.campana] = r.fecha; }); return Object.keys(u).sort((a, b) => u[b].localeCompare(u[a])); };
+const campActual = () => S.camp[A.n] && campanas().includes(S.camp[A.n]) ? S.camp[A.n] : (campanas()[0] || "");
+function setCamp(c) { S.camp[A.n] = c; persist(); }
+function filtra(o) {
+  return lista().filter(r => (!o.camp || r.campana === o.camp) && (!o.f || r.fundo === o.f) && (!o.pas || r.pasada === o.pas) &&
+    (!o.sem || String(r.semana) === String(o.sem)) && (!o.parc || r.parcela === o.parc));
+}
+const sum = (a, k) => a.reduce((s, r) => s + num(r[k]), 0);
+const semanas = a => [...new Set(a.map(r => r.anio + "-" + String(r.semana).padStart(2, "0")))].sort();
+const semLbl = k => { const [y, w] = k.split("-"); return `S${+w} '${y.slice(2)}`; };
+const pasadasEn = a => [...new Set(a.map(r => r.pasada).filter(Boolean))].sort((x, y) => pnum(x) - pnum(y));
+
+// ---------- selector de actividad ----------
+options($("actSel"), ACTS.map(a => a.n), A.n);
+$("actSel").onchange = () => cambiaAct($("actSel").value);
+function cambiaAct(n) {
+  A = actCfg(n); S.act = n; $("actSel").value = n;
+  Object.assign(F, { id: "", fundo: "", parcela: "", lotes: [] }); MP.sel.clear(); MP.svgF = "";
+  if (!lista().length || !cargado[n]) S.items = Object.fromEntries(Object.entries(S.items).filter(([, r]) => r.actividad === n));
+  persist(); render(); sync();
+}
+
+// ---------- RESUMEN (todas las actividades) ----------
+let RES = null, resT = 0;
+async function cargaResumen() {
+  if (!API || Date.now() - resT < 60000) return; resT = Date.now();
+  try { const j = await api(null, "?action=resumen"); RES = j.resumen; if (T === "res") renderRes(); } catch (e) {}
+}
+function renderRes() {
+  if (!RES) { $("acts").innerHTML = '<div class="empty">Cargando…</div>'; cargaResumen(); return; }
+  const now = hoy(), wk = isoWeek(now), yr = +now.slice(0, 4);
+  const agg = {}; const semAll = new Set();
+  Object.entries(RES).forEach(([k, v]) => {
+    const [act, camp, f, y, w] = k.split("|"); const a = agg[act] || (agg[act] = { ha: 0, hor: 0, n: 0, last: "", sem: 0, camps: {}, wk: {} });
+    a.camps[camp] = (a.camps[camp] || 0) + v[0]; a.n += v[2]; if (v[3] > a.last) a.last = v[3];
+    if (+y === yr && +w === wk) a.sem += v[0];
+    const sk = y + "-" + String(w).padStart(2, "0"); a.wk[sk] = (a.wk[sk] || 0) + v[0]; semAll.add(sk);
+  });
+  $("resInfo").textContent = `· semana ${wk}`;
+  $("acts").innerHTML = ACTS.filter(a => agg[a.n]).map(a => {
+    const g = agg[a.n], cs = Object.keys(g.camps).sort().reverse(), c = cs[0];
+    return `<div class="act" data-a="${esc(a.n)}"><h3><span>${esc(a.n)}</span><span class="mut">${esc(c)}</span></h3><div class="n">
+      <div><b>${n2(g.camps[c], 1)}</b>ha ${esc(c)}</div><div><b>${n2(g.sem, 1)}</b>ha esta sem.</div><div><b>${fmtF(g.last)}</b>último parte</div></div></div>`;
+  }).join("") || '<div class="empty">Sin datos</div>';
+  const ws = [...semAll].sort().slice(-10);
+  $("resTbl").innerHTML = `<thead><tr><th>Actividad</th>${ws.map(w => `<th>${semLbl(w)}</th>`).join("")}</tr></thead><tbody>` +
+    ACTS.filter(a => agg[a.n]).map(a => `<tr><td class="l">${esc(a.n)}</td>${ws.map(w => `<td>${agg[a.n].wk[w] ? n2(agg[a.n].wk[w], 1) : "–"}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+$("acts").onclick = e => { const d = e.target.closest(".act"); if (d) { cambiaAct(d.dataset.a); tab("av"); } };
+
+// ---------- REGISTRAR ----------
+const F = { id: "", fecha: hoy(), fundo: "", parcela: "", pasada: "1P", recurso: "MO", lotes: [] };
+function estadoLotes(camp) {  // lote -> {pasada:[fechas]}
+  const st = {};
+  if (A.n === "Herbicida" && (!camp || camp === "C2026")) { const H = historico(); if (H) Object.values(H).forEach(d => Object.entries(d).forEach(([p, ls]) => ls.forEach(l => { (st[l] = st[l] || {}); (st[l][p] = st[l][p] || []).push("Excel"); }))); }
+  lista().forEach(r => { if (r.lotes && (!camp || r.campana === camp)) String(r.lotes).split(",").forEach(l => { l = l.trim(); if (!l) return; (st[l] = st[l] || {}); (st[l][r.pasada] = st[l][r.pasada] || []).push(r.fecha); }); });
+  return st;
+}
+function acumulado(parc, pas, camp, excepto) { return lista().filter(r => r.parcela === parc && r.pasada === pas && r.campana === camp && r.id !== excepto).reduce((s, r) => s + num(r.haEjec), 0); }
+function sugierePasada() {  // la pasada en curso de la parcela
+  const rs = lista().filter(r => r.parcela === F.parcela && r.campana === $("fCamp").value);
+  if (!rs.length) return "1P";
+  const mx = Math.max(...rs.map(r => pnum(r.pasada))), p = mx + "P";
+  return acumulado(F.parcela, p, $("fCamp").value, F.id) >= haParc(F.parcela) * 0.98 ? Math.min(mx + 1, A.pmax) + "P" : p;
+}
+function renderForm() {
+  $("regTitle").textContent = A.n;
+  $("fFecha").value = F.fecha; $("fSem").value = F.fecha ? "Sem " + isoWeek(F.fecha) : "";
+  options($("campList"), campanas(), ""); if (!$("fCamp").value || !F.id && !$("fCamp").dataset.user) $("fCamp").value = campActual() || ("C" + (new Date().getFullYear()));
+  chips($("fFundo"), fundosAct(), F.fundo, v => { F.fundo = v; F.parcela = ""; F.lotes = []; renderForm(); }, f => `${f}<small>${n2(areaFundo(f), 0)} ha</small>`);
+  $("fParc").innerHTML = F.fundo ? "" : '<span class="mut">Elige un fundo</span>';
+  if (F.fundo) chips($("fParc"), parcelasDe(F.fundo), F.parcela, v => { F.parcela = v; F.lotes = []; F.pasada = sugierePasada(); $("fResp").value = (M.parc[v] || {}).resp || ""; renderForm(); }, p => `${p}<small>${n2(haParc(p))}</small>`);
+  options($("fPas"), pasadasDe(A), F.pasada);
+  $("fRecBox").classList.toggle("hide", A.extra !== "herb"); $("fCilBox").classList.toggle("hide", A.extra !== "herb"); $("fUczBox").classList.toggle("hide", A.extra !== "ucz");
+  if (A.extra === "herb") chips($("fRec"), ["MO", "MEC"], F.recurso, v => { F.recurso = v; renderForm(); });
+  const ks = F.parcela ? lotesDe(F.parcela) : [];
+  const st = estadoLotes($("fCamp").value);
+  $("lotCard").classList.toggle("hide", !F.parcela || !ks.length);
+  const done = new Set(ks.filter(l => (st[l] || {})[F.pasada]));
+  $("lotInfo").textContent = F.parcela ? `· ${ks.length} lotes · ${done.size} ya hechos en ${F.pasada}` : "";
+  $("fLotes").innerHTML = ks.map(l => `<div class="lot${F.lotes.includes(l) ? " on" : done.has(l) ? " done" : ""}" data-l="${esc(l)}"><b>${esc(l)}</b>${n2(areaLote(l))}</div>`).join("");
+  $("editBox").classList.toggle("hide", !F.id);
+  $("save").textContent = F.id ? "Guardar cambios" : "Guardar registro";
+  renderCalc();
+}
+$("fLotes").onclick = e => {
+  const d = e.target.closest(".lot"); if (!d) return;
+  const l = d.dataset.l, i = F.lotes.indexOf(l);
+  if (i >= 0) F.lotes.splice(i, 1); else F.lotes.push(l);
+  $("fHa").value = F.lotes.length ? +F.lotes.reduce((s, x) => s + areaLote(x), 0).toFixed(2) : "";
+  if (A.extra === "ucz") $("fUcz").value = F.lotes.length ? +F.lotes.reduce((s, x) => s + ((M.ucz[x] || [])[4] || 0), 0).toFixed(2) : "";
+  renderForm();
+};
+$("fPas").onchange = () => { F.pasada = $("fPas").value; renderForm(); };
+$("fCamp").oninput = () => { $("fCamp").dataset.user = "1"; renderCalc(); };
+function leeForm() {
+  const o = { id: F.id, actividad: A.n, campana: $("fCamp").value.trim(), fecha: $("fFecha").value, fundo: F.fundo, parcela: F.parcela, pasada: $("fPas").value,
+    responsable: $("fResp").value.trim(), haEjec: num($("fHa").value), horas: num($("fHoras").value),
+    lotes: F.lotes.slice().sort(cmpN).join(","), obs: $("fObs").value.trim(), usuario: $("fUser").value.trim() };
+  if (A.extra === "herb") Object.assign(o, { recurso: F.recurso, cil: num($("fCil").value) });
+  if (A.extra === "ucz") o.litrosUCZ = num($("fUcz").value);
+  return o;
+}
+function renderCalc() {
+  const r = leeForm();
+  if (!r.parcela) { $("calc").innerHTML = '<div class="mut">Elige fundo y parcela.</div>'; return; }
+  const c = calcula(r), acc = acumulado(r.parcela, r.pasada, r.campana, r.id) + r.haEjec;
+  const k = (l, v, h) => `<div class="kv${h ? " hot" : ""}"><span>${l}</span><b>${v}</b></div>`;
+  let h = k("Ha parcela", n2(c.haPC)) + k("Jornales", n2(c.jornales)) + k("Ha / jornal", n2(c.haJor), 1) + k("Jornal / ha", n2(c.jorHa)) +
+    k("% avance del día", pct(c.avance)) + k(`Acumulado ${r.pasada}`, `${n2(acc)} ha · ${pct(acc / c.haPC)}`);
+  if (A.extra === "herb") h += k("Litros día", n2(c.litros)) + k("Litros / ha", n2(c.litrosHa)) + k("Volumen / ha", n2(c.volHa, 0)) + k("Cilindro / jornal", n2(c.cilJor));
+  if (A.extra === "ucz") h += k("Litros UCZ / ha", n2(r.haEjec ? r.litrosUCZ / r.haEjec : null, 3));
+  $("calc").innerHTML = h;
+}
+["fHa", "fHoras", "fCil", "fUcz"].forEach(i => $(i).addEventListener("input", renderCalc));
+$("fFecha").addEventListener("change", () => { F.fecha = $("fFecha").value; renderForm(); });
+function limpia(keep) {
+  Object.assign(F, { id: "", lotes: [] }); if (!keep) Object.assign(F, { fecha: hoy(), fundo: "", parcela: "" });
+  ["fHa", "fHoras", "fCil", "fObs", "fUcz"].forEach(i => $(i).value = ""); delete $("fCamp").dataset.user; renderForm();
+}
+$("clear").onclick = () => limpia(false);
+$("cancelEdit").onclick = () => limpia(false);
+$("save").onclick = () => {
+  const r = leeForm();
+  if (!r.fecha) return toast("Falta la fecha");
+  if (!r.parcela) return toast("Elige fundo y parcela");
+  if (!r.campana) return toast("Falta la campaña");
+  if (!(r.haEjec > 0)) return toast("Ingresa las Ha ejecutadas");
+  if (!(r.horas > 0)) return toast("Ingresa las horas");
+  const c = calcula(r), acc = acumulado(r.parcela, r.pasada, r.campana, r.id) + r.haEjec;
+  if (acc > c.haPC * 1.05 && !confirm(`El acumulado de ${r.parcela} en ${r.pasada} quedaría en ${n2(acc)} ha (parcela: ${n2(c.haPC)} ha). ¿Guardar igual?`)) return;
+  S.user = r.usuario; c.id = r.id || "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  c.actualizado = new Date().toISOString();
+  guardaItem(c); setCamp(r.campana);
+  toast(F.id ? "Cambios guardados" : "Registro guardado ✓");
+  limpia(true);
+};
+function editar(id) {
+  const r = S.items[id]; if (!r) return;
+  Object.assign(F, { id, fecha: r.fecha, fundo: r.fundo, parcela: r.parcela, pasada: r.pasada, recurso: r.recurso || "MO", lotes: r.lotes ? String(r.lotes).split(",").filter(Boolean) : [] });
+  $("fCamp").value = r.campana || ""; $("fCamp").dataset.user = "1"; $("fResp").value = r.responsable || "";
+  $("fHa").value = r.haEjec ?? ""; $("fHoras").value = r.horas ?? ""; $("fCil").value = r.cil ?? ""; $("fUcz").value = r.litrosUCZ ?? ""; $("fObs").value = r.obs || ""; $("fUser").value = r.usuario || S.user;
+  tab("reg"); renderForm(); scrollTo(0, 0);
+}
+
+// ---------- AVANCE ----------
+const COLS = ["#4f6f2a", "#c55a11", "#2f7f9e"];
+function renderAvance() {
+  options($("aCamp"), campanas(), campActual());
+  options($("aFundo"), fundosAct(), $("aFundo").value, "Todos");
+  const camp = $("aCamp").value, f = $("aFundo").value;
+  const base = filtra({ camp, f });
+  const pv = $("aPas").value; options($("aPas"), pasadasEn(base), pv, "Todas");
+  const sv = $("aSem").value; options($("aSem"), [...new Set(base.map(r => r.semana))].sort((a, b) => b - a), sv, "Todas");
+  const pas = $("aPas").value, sem = $("aSem").value;
+  const R = filtra({ camp, f, pas, sem });
+  const ha = sum(R, "haEjec"), jor = sum(R, "jornales"), fs = f ? [f] : fundosAct();
+  const area = fs.reduce((s, x) => s + areaFundo(x), 0);
+  const k = (l, v, s) => `<div class="kpi"><span>${l}</span><b>${v}</b><small>${s || ""}</small></div>`;
+  let kp = k("Ha ejecutadas", n2(ha), `${R.length} registros`) + k("Jornales", n2(jor, 1), "horas ÷ 8") + k("Ha / jornal", n2(jor ? ha / jor : null), `Jor/ha ${n2(ha ? jor / ha : null)}`) + k("Área", n2(area), f || fundosAct().join(" · "));
+  if (A.extra === "herb") { const v = sum(R, "volTotal"); kp += k("Volumen / ha", n2(ha ? v / ha : null, 0), `${n2(sum(R, "cil"), 1)} cilindros`); }
+  if (A.extra === "ucz") { const lp = Object.values(M.ucz).reduce((s, u) => s + (u[4] || 0), 0); kp += k("Litros UCZ", n2(sum(R, "litrosUCZ"), 1), `plan ${n2(lp, 1)} L`); }
+  $("kpis").innerHTML = kp;
+  // por parcela: pasada elegida o la pasada en curso de cada parcela
+  $("avPasLbl").textContent = pas ? "· " + pas : "· pasada en curso";
+  const RC = filtra({ camp });
+  $("parcAv").innerHTML = fs.map(fu => `<div><h3 style="margin:4px 0 6px;font-size:14px">${fu} <span class="mut">· ${n2(areaFundo(fu))} ha</span></h3><div class="parc h"><span>Parcela</span><span>Pasada</span><span>Avance</span><span>Ha</span></div>` +
+    parcelasDe(fu).map(p => {
+      const rs = RC.filter(r => r.parcela === p);
+      const pp = pas || (rs.length ? Math.max(...rs.map(r => pnum(r.pasada))) + "P" : "–");
+      const h = rs.filter(r => r.pasada === pp).reduce((s, r) => s + num(r.haEjec), 0), v = h / haParc(p);
+      return `<div class="parc"><b>${p}</b><span>${pp}</span><div class="prog"><i style="width:${Math.min(100, v * 100)}%"></i></div><span>${h ? n2(h, 1) + " · " + pct(v) : "–"}</span></div>`;
+    }).join("") + "</div>").join("");
+  // semanas
+  const RS = filtra({ camp, f, pas });
+  const ws = semanas(RS).slice(-20);
+  if (!ws.length) { $("chart").innerHTML = '<div class="empty">Sin datos</div>'; $("semTbl").innerHTML = ""; return; }
+  const kw = r => r.anio + "-" + String(r.semana).padStart(2, "0");
+  const data = ws.map(w => fs.map(fu => RS.filter(r => kw(r) === w && r.fundo === fu).reduce((s, r) => s + num(r.haEjec), 0)));
+  const max = Math.max(...data.map(d => d.reduce((a, b) => a + b, 0)), 1);
+  const W = 640, H = 220, pl = 34, pb = 26, bw = (W - pl - 6) / ws.length;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ha por semana">`;
+  for (let i = 0; i <= 4; i++) { const y = H - pb - (H - pb - 10) * i / 4; svg += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="#e1e6d8"/><text x="${pl - 4}" y="${y + 4}" font-size="10" text-anchor="end" fill="#66705c">${Math.round(max * i / 4)}</text>`; }
+  ws.forEach((w, i) => {
+    let y = H - pb; const x = pl + i * bw + bw * .15;
+    data[i].forEach((v, j) => { const h = (H - pb - 10) * v / max; y -= h; if (h > 0) svg += `<rect x="${x}" y="${y}" width="${bw * .7}" height="${h}" fill="${COLS[FUNDOS.indexOf(fs[j])]}" rx="2"><title>${semLbl(w)} · ${fs[j]}: ${n2(v)} ha</title></rect>`; });
+    svg += `<text x="${x + bw * .35}" y="${H - 9}" font-size="10" text-anchor="middle" fill="#66705c">${+w.split("-")[1]}</text>`;
+  });
+  $("chart").innerHTML = svg + "</svg>" + `<div class="legend">${fs.map(x => `<span><i style="background:${COLS[FUNDOS.indexOf(x)]}"></i>${x}</span>`).join("")}</div>`;
+  const rowsT = [];
+  ws.slice().reverse().forEach(w => fs.forEach(fu => {
+    const a = RS.filter(r => kw(r) === w && r.fundo === fu); if (!a.length) return;
+    const h = sum(a, "haEjec"), j = sum(a, "jornales");
+    rowsT.push(`<tr><td>${semLbl(w)}</td><td class="l">${fu}</td><td>${n2(h)}</td><td>${n2(j, 1)}</td><td class="hl">${n2(j ? h / j : null)}</td><td>${n2(h ? j / h : null)}</td><td>${a.length}</td></tr>`);
+  }));
+  $("semTbl").innerHTML = `<thead><tr><th>Semana</th><th class="l">Fundo</th><th>Ha ejec</th><th>Jornales</th><th>Ha/Jor</th><th>Jor/Ha</th><th>Partes</th></tr></thead><tbody>${rowsT.join("")}</tbody>`;
+}
+$("aCamp").onchange = () => { setCamp($("aCamp").value); $("aPas").value = ""; $("aSem").value = ""; renderAvance(); };
+["aFundo", "aPas", "aSem"].forEach(i => $(i).addEventListener("change", renderAvance));
+
+// ---------- REGISTROS ----------
+function renderBD() {
+  options($("bCamp"), campanas(), campActual());
+  options($("bFundo"), fundosAct(), $("bFundo").value, "Todos");
+  const f = $("bFundo").value;
+  options($("bParc"), f ? parcelasDe(f) : fundosAct().flatMap(x => parcelasDe(x)), $("bParc").value, "Todas");
+  const base = filtra({ camp: $("bCamp").value, f });
+  options($("bSem"), [...new Set(base.map(r => r.semana))].sort((a, b) => b - a), $("bSem").value, "Todas");
+  const R = filtra({ camp: $("bCamp").value, f, parc: $("bParc").value, sem: $("bSem").value });
+  $("bCount").textContent = `${R.length} registros · ${n2(sum(R, "haEjec"))} ha`;
+  if (!R.length) { $("bdTbl").innerHTML = '<tbody><tr><td class="empty">Sin registros</td></tr></tbody>'; return; }
+  const ex = A.extra === "herb" ? "<th>Cil.</th><th>L/Ha</th>" : A.extra === "ucz" ? "<th>L UCZ</th>" : "";
+  const R2 = R.slice(0, 400);
+  $("bdTbl").innerHTML = `<thead><tr><th>Fecha</th><th>Sem</th><th class="l">Fundo</th><th>Pas.</th><th>Parcela</th><th>Ha PC</th><th>Ha Ejec</th><th>Horas</th><th>Jor.</th><th>Ha/Jor</th><th>Jor/Ha</th>${ex}<th>% Av.</th><th class="l">Responsable</th><th></th></tr></thead><tbody>` +
+    R2.map(r => `<tr><td>${fmtF(r.fecha)}</td><td>${r.semana}</td><td class="l">${esc(r.fundo)}</td><td>${esc(r.pasada)}</td><td>${esc(r.parcela)}</td><td>${n2(r.haPC)}</td><td>${n2(r.haEjec)}</td><td>${n2(r.horas, 1)}</td><td>${n2(r.jornales, 1)}</td><td class="hl">${n2(r.haJor)}</td><td>${n2(r.jorHa)}</td>` +
+      (A.extra === "herb" ? `<td>${n2(r.cil, 1)}</td><td>${n2(r.litrosHa)}</td>` : A.extra === "ucz" ? `<td>${n2(r.litrosUCZ)}</td>` : "") +
+      `<td>${pct(r.avance)}</td><td class="l">${esc(r.responsable || "")}</td><td><button class="lk" data-e="${esc(r.id)}">Editar</button> · <button class="lk" style="color:var(--bad)" data-d="${esc(r.id)}">Borrar</button></td></tr>`).join("") +
+    (R.length > R2.length ? `<tr><td colspan="16" class="mut" style="text-align:center">… ${R.length - R2.length} más (usa los filtros o descarga el Excel)</td></tr>` : "") + "</tbody>";
+}
+$("bdTbl").onclick = e => {
+  const ed = e.target.dataset.e, de = e.target.dataset.d;
+  if (ed) editar(ed);
+  if (de) { const r = S.items[de]; if (r && confirm(`¿Borrar el registro de ${r.parcela} (${fmtF(r.fecha)}, ${n2(r.haEjec)} ha)?`)) { borraItem(de); toast("Registro borrado"); } }
+};
+$("bCamp").onchange = () => { setCamp($("bCamp").value); renderBD(); };
+["bFundo", "bParc", "bSem"].forEach(i => $(i).addEventListener("change", renderBD));
+$("xls").onclick = async () => {
+  const R = filtra({ camp: $("bCamp").value, f: $("bFundo").value, parc: $("bParc").value, sem: $("bSem").value }).slice().reverse();
+  if (!window.ExcelJS) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }).catch(() => toast("No se pudo cargar Excel"));
+  if (!window.ExcelJS) return;
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("BD Data");
+  let C = [["Fecha", "fecha", 12], ["Año", "anio", 7], ["Semana", "semana", 8], ["Campaña", "campana", 10], ["Fundo", "fundo", 11], ["Responsable", "responsable", 16], ["Actividad", "actividad", 18], ["Área Parcela", "haPC", 10], ["Pasadas", "pasada", 8], ["Parcela", "parcela", 9], ["Horas", "horas", 8], ["Ha Ejec", "haEjec", 9], ["Jornales", "jornales", 9], ["Jor.Ha", "jorHa", 9], ["Ha.Jor", "haJor", 9], ["% Avance por Parcela", "avance", 10]];
+  if (A.extra === "herb") C = C.concat([["Recurso", "recurso", 8], ["Nº Cilindros", "cil", 9], ["Litros Dia", "litros", 9], ["Litros Ha", "litrosHa", 9], ["Volumen Total", "volTotal", 10], ["Volumen Ha EJEC", "volHa", 10]]);
+  if (A.extra === "ucz") C.push(["Litros UCZ", "litrosUCZ", 10]);
+  C = C.concat([["Lotes", "lotes", 24], ["Observación", "obs", 20], ["Registrado por", "usuario", 14]]);
+  ws.columns = C.map(c => ({ header: c[0], key: c[1], width: c[2] }));
+  R.forEach(r => { const o = {}; C.forEach(c => o[c[1]] = c[1] === "fecha" ? new Date(r.fecha + "T12:00:00") : (r[c[1]] === "" ? null : r[c[1]])); ws.addRow(o); });
+  ws.getRow(1).eachCell(c => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4F6F2A" } }; c.alignment = { wrapText: true, vertical: "middle" }; });
+  ws.getColumn("fecha").numFmt = "dd/mm/yyyy"; ws.getColumn("avance").numFmt = "0%";
+  ["haPC", "haEjec", "jornales", "jorHa", "haJor"].forEach(k => ws.getColumn(k).numFmt = "0.00");
+  ws.views = [{ state: "frozen", ySplit: 1 }]; ws.autoFilter = { from: "A1", to: { row: 1, column: C.length } };
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = `${A.n} ${$("bCamp").value} ${hoy()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
+
+// ---------- MAPA ----------
+const MP = { fundo: "", pasada: "Todas", zoom: 1, sel: new Set(), mapas: null, cargando: false, svgF: "" };
+try { MP.mapas = JSON.parse(localStorage.getItem("herb.mapas") || "null"); } catch (e) {}
+async function cargaMapas(forzar) {
+  let ult = 0; try { ult = +localStorage.getItem("herb.mapas.t") || 0; } catch (e) {}
+  const viejo = !MP.mapas || !MP.mapas._historico || Date.now() - ult > 3600e3;
+  if (MP.cargando || !API || (!viejo && !forzar)) return;
+  try { localStorage.setItem("herb.mapas.t", String(Date.now())); } catch (e) {}
+  MP.cargando = true;
+  try {
+    const j = await (await fetch(API + "?action=mapas", { cache: "no-store" })).json();
+    if (j.ok && j.mapas && Object.keys(j.mapas).length) { MP.mapas = j.mapas; MP._h = undefined; try { localStorage.setItem("herb.mapas", JSON.stringify(j.mapas)); } catch (e) {} MP.svgF = ""; if (T === "map") renderMapa(); }
+  } catch (e) {} finally { MP.cargando = false; }
+}
+function historico() {
+  if (MP._h !== undefined) return MP._h;
+  try { MP._h = MP.mapas && MP.mapas._historico ? JSON.parse(MP.mapas._historico) : null; } catch (e) { MP._h = null; }
+  return MP._h;
+}
+// colores por pasada: claro → oscuro
+const PAL = ["#ccff66", "#8fd14f", "#4f8f23", "#24520f", "#9be7d8", "#3bb7a3", "#1d7a6c", "#ffd27f", "#f39c3d", "#b45f06"];
+const pcol = p => PAL[(pnum(p) - 1) % PAL.length];
+const UCOL = { "Producción": "#8fd14f", "Soca/Patrón Mexicano": "#f39c3d", "Ensayo": "#9be7d8", "Testigo": "#c9c9c9" };
+function colorLote(e, l) {
+  if (MP.pasada === "Programa") { const u = M.ucz[l]; return u ? (UCOL[u[0]] || "#ddd") : null; }
+  if (!e) return null;
+  if (MP.pasada === "Todas") { const ps = Object.keys(e).sort((a, b) => pnum(a) - pnum(b)); return ps.length ? pcol(ps[ps.length - 1]) : null; }
+  return e[MP.pasada] ? pcol(MP.pasada) : null;
+}
+function pintaMapa() {
+  const svg = $("mapSvg").querySelector("svg"); if (!svg) return;
+  const st = estadoLotes($("mCamp").value);
+  let hechos = 0, tot = 0;
+  svg.querySelectorAll(".lt").forEach(p => {
+    const l = p.dataset.lot, c = colorLote(st[l], l);
+    tot++; if (c) hechos++;
+    p.style.fill = c || "#ffffff"; if (p.dataset.cell === "1") p.style.stroke = c || "#ffffff";
+    p.classList.toggle("sel", MP.sel.has(l));
+  });
+  $("mInfo").textContent = MP.pasada === "Programa" ? `Programa UCZ · ${hechos} lotes con dosis` : `${MP.fundo} · ${MP.pasada === "Todas" ? "última pasada" : MP.pasada}: ${hechos} de ${tot} lotes marcados`;
+}
+function renderMapa() {
+  if (!fundosAct().includes(MP.fundo)) MP.fundo = fundosAct()[0];
+  chips($("mFundo"), fundosAct(), MP.fundo, v => { MP.fundo = v; MP.sel.clear(); renderMapa(); });
+  options($("mCamp"), campanas(), campActual());
+  const RC = filtra({ camp: $("mCamp").value, f: MP.fundo });
+  const ps = pasadasEn(RC); if (!ps.length) ps.push("1P");
+  const opts = ["Todas"].concat(ps).concat(A.extra === "ucz" ? ["Programa"] : []);
+  if (!opts.includes(MP.pasada)) MP.pasada = "Todas";
+  chips($("mPas"), opts, MP.pasada, v => { MP.pasada = v; renderMapa(); });
+  $("mLeg").innerHTML = MP.pasada === "Programa" ? Object.entries(UCOL).map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("") :
+    ps.map(p => `<span><i style="background:${pcol(p)}"></i>${p}</span>`).join("") + '<span><i style="background:#fff"></i>Pendiente</span><span><i style="background:#ffd23f"></i>Seleccionado</span>';
+  if (!MP.mapas) { $("mInfo").textContent = API ? "Cargando mapa…" : "Mapa no disponible"; cargaMapas(); }
+  else if (MP.svgF !== MP.fundo) {
+    $("mapSvg").innerHTML = MP.mapas[MP.fundo] || "";
+    const svg = $("mapSvg").querySelector("svg");
+    if (svg) svg.querySelectorAll(".lt").forEach(p => { if (p.getAttribute("stroke") === "#fff") p.dataset.cell = "1"; });
+    MP.svgF = MP.fundo; aplicaZoom();
+  }
+  pintaMapa(); renderSel();
+  const pp = MP.pasada === "Todas" || MP.pasada === "Programa" ? null : MP.pasada;
+  $("mPasLbl").textContent = pp ? "· " + pp : "· pasada en curso";
+  $("mapa").innerHTML = parcelasDe(MP.fundo).map(p => {
+    const rs = RC.filter(r => r.parcela === p);
+    const pa = pp || (rs.length ? Math.max(...rs.map(r => pnum(r.pasada))) + "P" : "–");
+    const h = rs.filter(r => r.pasada === pa).reduce((s, r) => s + num(r.haEjec), 0), v = h / haParc(p);
+    return `<div class="mp"><h3><span>${p} <span class="mut">${n2(haParc(p))} ha</span></span><span>${pa}</span></h3><div class="prog"><i style="width:${Math.min(100, v * 100)}%;background:${pa === "–" ? "#ccc" : pcol(pa)}"></i></div><div class="mut">${h ? n2(h, 1) + " ha · " + pct(v) : "sin avance"}</div></div>`;
+  }).join("");
+}
+$("mCamp").onchange = () => { setCamp($("mCamp").value); renderMapa(); };
+function aplicaZoom() { const s = $("mapSvg").querySelector("svg"); if (s) s.style.width = (MP.zoom * 100) + "%"; }
+$("zIn").onclick = () => { MP.zoom = Math.min(6, MP.zoom * 1.5); aplicaZoom(); };
+$("zOut").onclick = () => { MP.zoom = Math.max(1, MP.zoom / 1.5); aplicaZoom(); };
+$("mapSvg").addEventListener("click", e => {
+  const p = e.target.closest(".lt"); if (!p) return;
+  const l = p.dataset.lot;
+  if (MP.sel.has(l)) MP.sel.delete(l); else MP.sel.add(l);
+  p.classList.toggle("sel", MP.sel.has(l));
+  const e2 = estadoLotes($("mCamp").value)[l] || {}, par = parcDeLote(l);
+  const hist = Object.keys(e2).sort((a, b) => pnum(a) - pnum(b)).map(x => `${x} ${e2[x].map(d => d === "Excel" ? "(Excel)" : fmtF(d)).join(", ")}`).join(" · ");
+  const u = M.ucz[l], ut = A.extra === "ucz" && u ? ` · ${u[0]}, ${n2(u[4], 2)} L UCZ` : "";
+  $("mInfo").textContent = `${l} · ${par || "?"} · ${n2(areaLote(l))} ha${ut} · ${hist || "sin registro"}`;
+  renderSel();
+});
+function renderSel() {
+  const ls = [...MP.sel], ha = ls.reduce((s, l) => s + areaLote(l), 0);
+  $("selBar").classList.toggle("hide", !ls.length);
+  $("selTxt").textContent = `${ls.length} lote(s) · ${n2(ha)} ha · ${[...new Set(ls.map(l => parcDeLote(l)))].join(", ")}`;
+}
+$("selClr").onclick = () => { MP.sel.clear(); pintaMapa(); renderSel(); };
+$("selReg").onclick = () => {
+  const ls = [...MP.sel]; if (!ls.length) return;
+  const ps = [...new Set(ls.map(l => parcDeLote(l)))], p = ps[0], mis = ls.filter(l => parcDeLote(l) === p);
+  limpia(false);
+  $("fCamp").value = $("mCamp").value || campActual(); $("fCamp").dataset.user = "1";
+  Object.assign(F, { fundo: MP.fundo, parcela: p, lotes: mis });
+  F.pasada = MP.pasada !== "Todas" && MP.pasada !== "Programa" ? MP.pasada : sugierePasada();
+  $("fResp").value = (M.parc[p] || {}).resp || "";
+  $("fHa").value = +mis.reduce((s, l) => s + areaLote(l), 0).toFixed(2);
+  if (A.extra === "ucz") $("fUcz").value = +mis.reduce((s, l) => s + ((M.ucz[l] || [])[4] || 0), 0).toFixed(2);
+  mis.forEach(l => MP.sel.delete(l));
+  tab("reg"); scrollTo(0, 0);
+  toast(ps.length > 1 ? `Registrando ${p}. Luego registra ${ps.slice(1).join(", ")} (un registro por parcela).` : `Completa las horas de ${p} (${F.pasada})`);
+};
+
+// ---------- navegación ----------
+let T = "reg";
+function tab(t) { T = t; document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); ["res", "reg", "av", "bd", "map"].forEach(x => $("t-" + x).classList.toggle("hide", x !== t)); render(); }
+$("nav").onclick = e => { const b = e.target.closest("button"); if (b) tab(b.dataset.t); };
+function render() { if (T === "res") renderRes(); if (T === "reg") renderForm(); if (T === "av") renderAvance(); if (T === "bd") renderBD(); if (T === "map") renderMapa(); }
+$("fUser").value = S.user || "";
+$("sync").onclick = () => { if (lastErr) toast(lastErr); sync(); cargaMapas(true); resT = 0; if (T === "res") cargaResumen(); };
+render(); sync(); cargaMapas();
+setInterval(sync, 90000);
+addEventListener("online", sync);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+
+// ---------- instalación (PWA) ----------
+let deferred = null;
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!standalone) $("inst").classList.add("on"); });
+$("instBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("inst").classList.remove("on"); };
+if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) { $("inst").classList.add("on"); $("inst").querySelector("span").textContent = "📲 En iPhone: toca Compartir → \"Agregar a inicio\"."; $("instBtn").classList.add("hide"); }
+</script>
+</body>
+</html>
