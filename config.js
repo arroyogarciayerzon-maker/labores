@@ -3,17 +3,32 @@ window.LABORES_API = "https://script.google.com/macros/s/AKfycbxfAiweKGboTLojecU
 
 // Avance pintado en los planos de los Excel (todas las labores). Se aplica sobre index.html si es una versión anterior.
 addEventListener("DOMContentLoaded", function () {
+  // Avance parcial por lote (formato "L1:1.50,L2" de la app de Herbicida): en el mapa cuenta el lote; se edita en la app de Herbicida.
+  const lotePuro = l => String(l).split(":")[0].trim();
+  if (typeof estadoLotes === "function" && typeof lista === "function") {
+    window.estadoLotes = function (camp) {
+      const st = {}, H = (typeof historico === "function" ? historico() || {} : {})[A.n] || {};
+      Object.entries(H).forEach(([c, d]) => { if (!camp || c === camp) Object.entries(d).forEach(([p, ls]) => ls.forEach(l => { (st[l] = st[l] || {}); (st[l][p] = st[l][p] || []).push("Excel"); })); });
+      lista().forEach(r => { if (r.lotes && (!camp || r.campana === camp)) String(r.lotes).split(",").forEach(l => { l = lotePuro(l); if (!l) return; (st[l] = st[l] || {}); (st[l][r.pasada] = st[l][r.pasada] || []).push(r.fecha); }); });
+      return st;
+    };
+  }
+  if (typeof editar === "function") {
+    const editarOrig = editar;
+    window.editar = function (id) {
+      const r = S.items[id];
+      if (r && String(r.lotes || "").includes(":")) {
+        if (confirm("Este registro tiene avance parcial por lote (ha por lote). Para no perder ese detalle, edítalo en la app de Herbicida. ¿Abrirla ahora?")) location.href = "https://arroyogarciayerzon-maker.github.io/herbicida/#bd";
+        return;
+      }
+      editarOrig(id);
+    };
+  }
   if (typeof historico !== "function" || String(historico).includes("_labores_hist")) return;
   window.historico = function () {
     if (MP._h !== undefined) return MP._h;
     try { MP._h = MP.mapas && MP.mapas._labores_hist ? JSON.parse(MP.mapas._labores_hist) : null; } catch (e) { MP._h = null; }
     return MP._h;
-  };
-  window.estadoLotes = function (camp) {
-    const st = {}, H = (historico() || {})[A.n] || {};
-    Object.entries(H).forEach(([c, d]) => { if (!camp || c === camp) Object.entries(d).forEach(([p, ls]) => ls.forEach(l => { (st[l] = st[l] || {}); (st[l][p] = st[l][p] || []).push("Excel"); })); });
-    lista().forEach(r => { if (r.lotes && (!camp || r.campana === camp)) String(r.lotes).split(",").forEach(l => { l = l.trim(); if (!l) return; (st[l] = st[l] || {}); (st[l][r.pasada] = st[l][r.pasada] || []).push(r.fecha); }); });
-    return st;
   };
   window.cargaMapas = async function (forzar) {
     let ult = 0; try { ult = +localStorage.getItem("herb.mapas.t") || 0; } catch (e) {}
